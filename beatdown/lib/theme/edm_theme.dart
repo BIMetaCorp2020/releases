@@ -85,6 +85,9 @@ class _EdmDecor extends GenreDecor {
 
   @override
   String get celebrationName => 'Confetti';
+
+  @override
+  TapStyle get tapStyle => TapStyle.neon;
 }
 
 final GenreTheme edmTheme = GenreTheme(

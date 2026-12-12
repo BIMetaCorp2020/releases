@@ -70,6 +70,9 @@ class _RockDecor extends GenreDecor {
 
   @override
   String get celebrationName => 'Smashed guitar';
+
+  @override
+  TapStyle get tapStyle => TapStyle.crack;
 }
 
 const _condensed = TextStyle(fontFamily: 'Roboto Condensed');

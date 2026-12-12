@@ -8,6 +8,7 @@ import '../theme/genre_theme.dart';
 import 'bd_icons.dart';
 import 'beat_clock.dart';
 import 'fx.dart';
+import 'tap_fx.dart';
 
 export '../theme/genre_theme.dart';
 export 'bd_icons.dart';
@@ -194,7 +195,8 @@ class GenrePanel extends StatelessWidget {
     if (onTap != null || semanticLabel != null) {
       framed = Semantics(container: true, button: onTap != null, label: semanticLabel, child: framed);
     }
-    return framed;
+    if (onTap != null) framed = PressSquash(child: framed);
+    return Entrance(child: framed);
   }
 }
 

@@ -230,6 +230,9 @@ class Vocab {
 
 /// Painters and shapes a genre decorates the app with. Implemented once per
 /// genre; shared widgets call into it so screens stay genre-agnostic.
+/// How the genre answers a touch on screen.
+enum TapStyle { spray, ripple, crack, neon }
+
 abstract class GenreDecor {
   const GenreDecor();
 
@@ -267,6 +270,9 @@ abstract class GenreDecor {
 
   /// Short name of the celebration (for semantics).
   String get celebrationName;
+
+  /// Burst drawn under a finger wherever the screen is touched.
+  TapStyle get tapStyle;
 }
 
 @immutable

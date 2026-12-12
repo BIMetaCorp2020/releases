@@ -63,6 +63,9 @@ class _RnbDecor extends GenreDecor {
 
   @override
   String get celebrationName => 'Gold shimmer';
+
+  @override
+  TapStyle get tapStyle => TapStyle.ripple;
 }
 
 final GenreTheme rnbTheme = GenreTheme(

@@ -10,6 +10,7 @@ import 'widgets/beat_clock.dart';
 import 'widgets/fx.dart';
 import 'widgets/genre_switcher.dart';
 import 'widgets/intro_splash.dart';
+import 'widgets/tap_fx.dart';
 
 class BeatdownApp extends ConsumerStatefulWidget {
   const BeatdownApp({super.key});
@@ -67,7 +68,9 @@ class _BeatdownAppState extends ConsumerState<BeatdownApp> {
           child: IntroSplash(
             enabled: ref.read(introEnabledProvider),
             child: BeatClock(
-              child: GenreSwapFlash(child: ImpactShake(child: child!)),
+              child: TapBurstLayer(
+                child: GenreSwapFlash(child: ImpactShake(child: child!)),
+              ),
             ),
           ),
         ),

@@ -72,6 +72,9 @@ class _RapDecor extends GenreDecor {
 
   @override
   String get celebrationName => 'Paint splatter';
+
+  @override
+  TapStyle get tapStyle => TapStyle.spray;
 }
 
 final GenreTheme rapTheme = GenreTheme(
