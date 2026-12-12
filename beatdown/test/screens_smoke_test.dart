@@ -2,6 +2,11 @@ import 'dart:math';
 
 import 'package:beatdown/app.dart';
 import 'package:beatdown/audio/audio_engine.dart';
+import 'package:beatdown/audio/verse_recorder.dart';
+import 'package:beatdown/data/extras_data.dart';
+import 'package:beatdown/data/genre_data.dart';
+import 'package:beatdown/state/extras.dart';
+import 'package:beatdown/widgets/share_card.dart';
 import 'package:beatdown/state/core_providers.dart';
 import 'package:beatdown/state/game_state.dart';
 import 'package:beatdown/theme/themes.dart';
@@ -19,13 +24,17 @@ Future<void> pumpApp(
   Size size = const Size(390, 844),
   double textScale = 1,
   bool intro = false,
+  bool tutorial = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  SharedPreferences.setMockInitialValues({if (genre != null) 'beatdown.genre': genre.name});
+  SharedPreferences.setMockInitialValues({
+    if (genre != null) 'beatdown.genre': genre.name,
+    if (!tutorial) 'beatdown.extras': '{"tut":true}',
+  });
   final prefs = await SharedPreferences.getInstance();
   _audio.log.clear();
   await tester.pumpWidget(
@@ -35,6 +44,8 @@ Future<void> pumpApp(
         audioEngineProvider.overrideWithValue(_audio),
         rngProvider.overrideWithValue(Random(4)),
         introEnabledProvider.overrideWithValue(intro),
+        verseRecorderProvider.overrideWithValue(FakeVerseRecorder()),
+        shareImageProvider.overrideWithValue((png, text) async {}),
       ],
       child: const BeatdownApp(),
     ),
@@ -53,6 +64,13 @@ Future<void> tapLabel(WidgetTester tester, Pattern label) async {
   await tester.ensureVisible(f);
   await tester.pump(const Duration(milliseconds: 50));
   await tester.tap(f);
+  await settle(tester);
+}
+
+/// Walks out of a battle through the confirm dialog.
+Future<void> leaveArena(WidgetTester tester) async {
+  await tapLabel(tester, 'Leave');
+  await tester.tap(find.widgetWithText(TextButton, 'Leave'));
   await settle(tester);
 }
 
@@ -227,6 +245,111 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
   });
+
+  testWidgets('first run shows the tutorial once', (tester) async {
+    await pumpApp(tester, genre: Genre.rap, tutorial: true);
+    expect(find.textContaining('HOW IT WORKS  1/4'), findsOneWidget);
+    await settle(tester);
+    await tapLabel(tester, 'Next');
+    expect(find.text('Stay on the beat'), findsOneWidget);
+    await tapLabel(tester, 'Next');
+    await tapLabel(tester, 'Next');
+    await tapLabel(tester, "Let's go");
+    expect(find.textContaining('HOW IT WORKS'), findsNothing);
+    final container = ProviderScope.containerOf(tester.element(find.byType(BeatdownApp)));
+    expect(container.read(extrasProvider).tutorialSeen, isTrue);
+    expect(container.read(extrasProvider).streak, 1, reason: 'opening the lobby checks in for the day');
+    await settle(tester);
+  });
+
+  for (final genre in Genre.values) {
+    testWidgets('${genre.label}: pass the phone, online, inbox, locker, settings, community cups', (tester) async {
+      await pumpApp(tester, genre: genre);
+      final t = themeFor(genre);
+      final data = dataFor(genre);
+      final container = ProviderScope.containerOf(tester.element(find.byType(BeatdownApp)));
+      Extras extras() => container.read(extrasProvider);
+
+      // Pass the phone: both players get the beat pad, nothing is ranked.
+      await tapLabel(tester, 'Pass the Phone');
+      for (var round = 0; round < 3; round++) {
+        await tapLabel(tester, RegExp('^Beat pad'));
+        await tapLabel(tester, t.vocab('pass'));
+        expect(find.bySemanticsLabel(RegExp('^Beat pad')), findsOneWidget, reason: 'player 2 taps too');
+        await tapLabel(tester, RegExp('^Beat pad'));
+        await tapLabel(tester, 'Finish round');
+        expect(find.text("Room's call. Tap who took it."), findsOneWidget);
+        await tapLabel(tester, RegExp('^Vote for ${RegExp.escape(data.user.name)}'));
+        expect(find.text('ON THE BEAT'), findsOneWidget);
+        // The rest of the results list is built lazily; bring it in.
+        await tester.drag(find.byType(ListView).last, const Offset(0, -900));
+        await settle(tester);
+        if (find.bySemanticsLabel('Next Round').evaluate().isEmpty) break;
+        await tapLabel(tester, 'Next Round');
+      }
+      expect(find.text('Friendly on one phone. Nothing ranked.'), findsOneWidget);
+      expect(container.read(gameProvider).history, isEmpty);
+      await tapLabel(tester, 'Share result');
+      expect(find.byType(ResultShareCard), findsOneWidget);
+      await tapLabel(tester, 'Close');
+      await tapLabel(tester, 'Back to the lobby');
+
+      // Online matchmaking (sample): search, then accept.
+      await tapLabel(tester, 'Find Online');
+      expect(find.textContaining('Searching'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+      await tapLabel(tester, 'Accept match');
+      expect(find.text('ROUND 1/3'), findsOneWidget);
+      await leaveArena(tester);
+
+      // Inbox (sample): decline one, block a sender, accept a call-out.
+      final inbox = sampleInbox(data, t.vocab);
+      await tapLabel(tester, RegExp('^Inbox'));
+      expect(find.text(inbox.first.title), findsOneWidget);
+      await tapLabel(tester, 'Dismiss');
+      expect(extras().inboxDone, hasLength(1));
+      final second = data.competitor(inbox[2].fromId!);
+      await tapLabel(tester, 'Report ${second.name}');
+      expect(extras().reported, {second.id});
+      await tapLabel(tester, 'Accept');
+      expect(find.text('ROUND 1/3'), findsOneWidget);
+      await leaveArena(tester);
+
+      // Rival card and daily challenge are on the lobby.
+      expect(find.text(rivalFor(data).name), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('^Daily challenge')), findsOneWidget);
+
+      // Community cups (sample).
+      await tapLabel(tester, 'Cups tab');
+      final cup = sampleCommunityCups(data).first;
+      await tapLabel(tester, 'Join ${cup.name}');
+      expect(extras().communityJoined, {cup.id});
+
+      // Locker: locked items explain themselves, unlocked ones equip.
+      await tapLabel(tester, 'Me tab');
+      await tapLabel(tester, 'Locker');
+      await tapLabel(tester, RegExp('^New Blood'));
+      expect(extras().title, 't_new');
+      await tapLabel(tester, RegExp('^Cup Holder'));
+      expect(extras().title, 't_new', reason: 'locked titles cannot be equipped');
+      await tapLabel(tester, 'Back');
+      expect(find.text('NEW BLOOD'), findsOneWidget);
+
+      // Settings.
+      await tapLabel(tester, 'Settings');
+      expect(find.text('Record my verses'), findsOneWidget);
+      await tester.tap(find.byType(Switch).first);
+      await settle(tester);
+      expect(extras().haptics, isFalse);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+      await settle(tester);
+      await tapLabel(tester, 'Sign in');
+      expect(extras().signedIn, isTrue);
+      await tapLabel(tester, 'Back');
+      await settle(tester, 1500);
+    });
+  }
 
   testWidgets('first-launch picker fits a small phone at large text', (tester) async {
     await pumpApp(tester, size: const Size(375, 667), textScale: 2.0);

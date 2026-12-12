@@ -61,6 +61,8 @@ class BattleSetup {
     this.tournamentId,
     this.bracketRound,
     this.bracketMatch,
+    this.local = false,
+    this.online = false,
   });
 
   final String aId;
@@ -69,6 +71,12 @@ class BattleSetup {
   final String? tournamentId;
   final int? bracketRound;
   final int? bracketMatch;
+
+  /// Pass-the-phone: both sides are people in the room. Nothing is ranked.
+  final bool local;
+
+  /// Found through (sample) online matchmaking.
+  final bool online;
 
   bool get isBracket => tournamentId != null;
 }
@@ -369,9 +377,12 @@ class GameController extends Notifier<GameState> {
   }
 
   /// RP for voting for the side that took the round.
-  void awardCallBonus() {
+  void awardCallBonus() => awardBonus(callItBonus);
+
+  /// Flat RP for the user (call bonus, daily challenge).
+  void awardBonus(int rp) {
     final id = _data.user.id;
-    _commit(state.copyWith(standings: {...state.standings, id: state.standing(id).bonus(callItBonus)}));
+    _commit(state.copyWith(standings: {...state.standings, id: state.standing(id).bonus(rp)}));
   }
 
   // ---- tournaments -------------------------------------------------------

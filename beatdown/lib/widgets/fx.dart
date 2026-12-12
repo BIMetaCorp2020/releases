@@ -11,8 +11,12 @@ final ValueNotifier<int> shakeSignal = ValueNotifier<int>(0);
 
 /// Genre-flavoured haptics and impact effects.
 abstract final class Fx {
+  /// The player's haptics setting.
+  static bool enabled = true;
+
   /// Feedback for an ordinary tap.
   static void tap(BuildContext context) {
+    if (!enabled) return;
     switch (GenreTheme.of(context).haptics) {
       case HapticStyle.heavy:
       case HapticStyle.heavyShake:
@@ -27,6 +31,8 @@ abstract final class Fx {
   /// Feedback for a big moment: a reaction, a round win, a champion.
   static void big(BuildContext context) {
     final theme = GenreTheme.of(context);
+    if (theme.motion.shake > 0) shakeSignal.value++;
+    if (!enabled) return;
     switch (theme.haptics) {
       case HapticStyle.heavy:
         HapticFeedback.heavyImpact();
@@ -41,7 +47,6 @@ abstract final class Fx {
         Timer(gap, HapticFeedback.lightImpact);
         Timer(gap * 2, HapticFeedback.mediumImpact);
     }
-    if (theme.motion.shake > 0) shakeSignal.value++;
   }
 }
 

@@ -9,6 +9,7 @@ import '../state/battle_controller.dart';
 import '../state/battle_engine.dart';
 import '../state/core_providers.dart';
 import '../widgets/arena_widgets.dart';
+import '../widgets/beat_pad.dart';
 import '../widgets/genre_widgets.dart';
 
 const _reactionIcons = [BdIcons.flame, BdIcons.hands, BdIcons.star];
@@ -65,6 +66,7 @@ class BattleArenaScreen extends ConsumerWidget {
     final track = data.track(battle.setup.trackId);
     final controller = ref.read(battleProvider.notifier);
     final last = battle.performer == 1;
+    final human = controller.isHuman(battle.setup, battle.performer);
 
     return PopScope(
       canPop: false,
@@ -159,6 +161,17 @@ class BattleArenaScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       GenreMeter(value: battle.hype, height: 10, color: battle.hype > 0.7 ? c.highlight : c.accent),
+                      if (human) ...[
+                        const SizedBox(height: 12),
+                        BeatPad(
+                          bpm: track.bpm,
+                          combo: battle.combo,
+                          grade: battle.lastGrade,
+                          gradeCount: battle.gradeCount,
+                          recording: battle.recording,
+                          onTap: controller.beatTap,
+                        ),
+                      ],
                       const SizedBox(height: 14),
                       Row(
                         children: [

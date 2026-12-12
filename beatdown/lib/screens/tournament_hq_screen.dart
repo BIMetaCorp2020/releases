@@ -1,3 +1,5 @@
+import '../online/community_cups.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,6 +114,7 @@ class TournamentHqScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(_formatBlurb(t, format), style: t.body(14, color: c.textMuted)),
+                      const CommunityCups(),
                       const SectionHeader('Upcoming'),
                       if (upcoming.isEmpty)
                         Text(

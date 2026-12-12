@@ -168,7 +168,25 @@ class GenreData {
 
   Competitor get user => competitors.firstWhere((c) => c.isUser);
   List<Competitor> get rivals => competitors.where((c) => !c.isUser).toList();
-  Competitor competitor(String id) => _byId[id] ?? user;
+
+  /// Id of the second player in a pass-the-phone battle.
+  static const guestId = 'guest';
+
+  /// The friend holding the other end of the phone. Matched to the user's
+  /// skills so only the performance decides it.
+  late final Competitor guest = Competitor(
+    id: guestId,
+    name: 'Player 2',
+    tagline: 'same phone, no mercy',
+    city: 'Right here',
+    skills: user.skills,
+    wins: 0,
+    losses: 0,
+    streak: 0,
+    rp: user.rp,
+  );
+
+  Competitor competitor(String id) => id == guestId ? guest : (_byId[id] ?? user);
   Track track(String id) => _tracks[id] ?? tracks.first;
   Tournament get featuredTournament => tournaments.firstWhere((t) => t.featured, orElse: () => tournaments.first);
 }

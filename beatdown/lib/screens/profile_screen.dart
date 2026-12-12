@@ -1,3 +1,8 @@
+import '../state/extras.dart';
+import 'lobby_extras.dart';
+import 'locker_screen.dart';
+import 'settings_screen.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +31,7 @@ class ProfileScreen extends ConsumerWidget {
     );
     if (ok == true && context.mounted) {
       ref.read(gameProvider.notifier).resetAll();
+      ref.read(extrasProvider.notifier).reset();
       showToast(context, 'Demo data reset.');
     }
   }
@@ -42,6 +48,7 @@ class ProfileScreen extends ConsumerWidget {
     final tier = Tier.forRp(s.rp);
     final nextTier = tier == Tier.diamond ? null : Tier.values[tier.index + 1];
     final cats = t.vocab.judgeCategories;
+    final title = equippedTitle(ref);
 
     return GenreScaffold(
       child: Column(
@@ -66,6 +73,7 @@ class ProfileScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(me.name, style: t.headline(28)),
+                                if (title != null) Text(title.toUpperCase(), style: t.label(12, color: c.accentText)),
                                 Text('${me.handle}  /  ${me.city}', style: t.body(13, color: c.textMuted)),
                                 const SizedBox(height: 6),
                                 Tagline(me.tagline, size: 15),
@@ -236,7 +244,31 @@ class ProfileScreen extends ConsumerWidget {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: GenreButton(
+                              label: 'Locker',
+                              icon: BdIcons.lock,
+                              kind: ButtonKind.secondary,
+                              expand: true,
+                              onPressed: () => openPage(context, const LockerScreen()),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: GenreButton(
+                              label: 'Settings',
+                              icon: BdIcons.gear,
+                              kind: ButtonKind.secondary,
+                              expand: true,
+                              onPressed: () => openPage(context, const SettingsScreen()),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       GenreButton(
                         label: 'Reset demo data',
                         icon: BdIcons.refresh,

@@ -214,9 +214,14 @@ class GenreButton extends StatefulWidget {
     this.expand = false,
     this.compact = false,
     this.big = false,
+    this.display,
   });
 
+  /// Accessible name, and the visible text unless [display] is set.
   final String label;
+
+  /// Shorter visible text when the full [label] will not fit.
+  final String? display;
   final VoidCallback? onPressed;
   final BdIcons? icon;
   final ButtonKind kind;
@@ -244,7 +249,8 @@ class _GenreButtonState extends State<GenreButton> {
     final fg = primary ? c.onAccent : tone;
     final fill = primary ? c.accent : c.card.withValues(alpha: 0.85);
     final height = widget.compact ? 44.0 : spec.height;
-    final text = spec.uppercase ? widget.label.toUpperCase() : widget.label;
+    final shown = widget.display ?? widget.label;
+    final text = spec.uppercase ? shown.toUpperCase() : shown;
     final hard = spec.hardShadow;
 
     final shadows = <BoxShadow>[

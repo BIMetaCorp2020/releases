@@ -7,10 +7,12 @@ import '../data/genre_data.dart';
 import '../state/battle_controller.dart';
 import '../state/battle_engine.dart';
 import '../state/core_providers.dart';
+import '../state/extras.dart';
 import '../state/game_state.dart';
 import '../state/leaderboard.dart';
 import '../widgets/arena_widgets.dart';
 import '../widgets/genre_widgets.dart';
+import '../widgets/share_card.dart';
 import 'battle_launcher.dart';
 
 /// After both sides have gone: vote, then the judges, the winner, and what's next.
@@ -49,7 +51,9 @@ class RoundResultsScreen extends ConsumerWidget {
                 Text('ROUND ${battle.round} RESULT', style: t.headline(30)),
                 const SizedBox(height: 4),
                 Text(
-                  revealed ? 'The ${t.vocab('venue').toLowerCase()} has spoken.' : 'Who took it? Tap a card to vote.',
+                  revealed
+                      ? 'The ${t.vocab('venue').toLowerCase()} has spoken.'
+                      : (battle.setup.local ? "Room's call. Tap who took it." : 'Who took it? Tap a card to vote.'),
                   style: t.body(15, color: c.textMuted),
                 ),
                 const SizedBox(height: 16),
@@ -137,6 +141,10 @@ class RoundResultsScreen extends ConsumerWidget {
                   ],
                   const SizedBox(height: 26),
                   _JudgesCard(score: score, a: a, b: b),
+                  if (battle.timing(0) != null || battle.timing(1) != null || battle.takes.any((p) => p != null)) ...[
+                    const SizedBox(height: 12),
+                    _PerformanceCard(battle: battle, a: a, b: b, onPlay: controller.playTake),
+                  ],
                   const SizedBox(height: 20),
                   if (summary == null)
                     GenreButton(
@@ -157,7 +165,13 @@ class RoundResultsScreen extends ConsumerWidget {
                       onRematch: () => launchBattle(
                         context,
                         ref,
-                        BattleSetup(aId: battle.setup.aId, bId: battle.setup.bId, trackId: battle.setup.trackId),
+                        BattleSetup(
+                          aId: battle.setup.aId,
+                          bId: battle.setup.bId,
+                          trackId: battle.setup.trackId,
+                          local: battle.setup.local,
+                          online: battle.setup.online,
+                        ),
                       ),
                       onLeave: leave,
                     ),
@@ -378,20 +392,52 @@ class _MatchOver extends StatelessWidget {
               const SizedBox(height: 6),
               Text('${w.name} wins $hi-$lo', textAlign: TextAlign.center, style: t.label(17)),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: StatTile(label: w.name, value: '+${summary.gain} RP', color: c.accentText),
-                  ),
-                  Expanded(
-                    child: StatTile(label: l.name, value: '-${summary.loss} RP'),
-                  ),
-                ],
-              ),
+              if (battle.setup.local)
+                Text(
+                  'Friendly on one phone. Nothing ranked.',
+                  textAlign: TextAlign.center,
+                  style: t.body(14, color: c.textMuted),
+                )
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatTile(label: w.name, value: '+${summary.gain} RP', color: c.accentText),
+                    ),
+                    Expanded(
+                      child: StatTile(label: l.name, value: '-${summary.loss} RP'),
+                    ),
+                  ],
+                ),
+              if (battle.dailyBonus) ...[
+                const SizedBox(height: 10),
+                Text(
+                  '+$dailyBonusRp RP  DAILY CHALLENGE CLEARED',
+                  textAlign: TextAlign.center,
+                  style: t.label(14, color: c.accentText),
+                ),
+              ],
             ],
           ),
         ),
         const SizedBox(height: 16),
+        GenreButton(
+          label: 'Share result',
+          icon: BdIcons.share,
+          kind: ButtonKind.secondary,
+          expand: true,
+          onPressed: () => showShareCard(
+            context,
+            ShareCardData(
+              winner: w.name,
+              loser: l.name,
+              scoreLine: '$hi-$lo',
+              trackLine: '${data.track(battle.setup.trackId).title}  /  ${data.track(battle.setup.trackId).bpm} BPM',
+              footnote: champion ? t.vocab('champion') : (battle.setup.local ? null : '+${summary.gain} RP'),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         if (!battle.setup.isBracket) ...[
           GenreButton(label: t.vocab('rematch'), icon: BdIcons.refresh, expand: true, big: true, onPressed: onRematch),
           const SizedBox(height: 12),
@@ -403,6 +449,66 @@ class _MatchOver extends StatelessWidget {
           onPressed: onLeave,
         ),
       ],
+    );
+  }
+}
+
+/// How each side did on the beat pad, and playback for recorded verses.
+class _PerformanceCard extends StatelessWidget {
+  const _PerformanceCard({required this.battle, required this.a, required this.b, required this.onPlay});
+  final BattleState battle;
+  final Competitor a;
+  final Competitor b;
+  final ValueChanged<int> onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.gt;
+    final c = t.colors;
+    String pct(int side) {
+      final v = battle.timing(side);
+      return v == null ? '-' : '${(v * 100).round()}%';
+    }
+
+    return GenrePanel(
+      seed: 6,
+      ornaments: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'ON THE BEAT',
+            textAlign: TextAlign.center,
+            style: t.label(14, color: c.accentText),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: StatTile(label: 'Timing', value: pct(0), color: c.accentText),
+              ),
+              Expanded(
+                child: StatTile(label: 'Best combo', value: 'x${battle.bestCombo[0]}  /  x${battle.bestCombo[1]}'),
+              ),
+              Expanded(
+                child: StatTile(label: 'Timing', value: pct(1)),
+              ),
+            ],
+          ),
+          for (var side = 0; side < 2; side++)
+            if (battle.takes[side] != null) ...[
+              const SizedBox(height: 10),
+              GenreButton(
+                label: 'Play ${(side == 0 ? a : b).name} verse',
+                icon: BdIcons.play,
+                kind: ButtonKind.secondary,
+                expand: true,
+                compact: true,
+                onPressed: () => onPlay(side),
+              ),
+            ],
+        ],
+      ),
     );
   }
 }

@@ -133,8 +133,11 @@ class _Burst {
 ///
 /// Sits above the whole app and never takes part in hit testing.
 class TapBurstLayer extends StatefulWidget {
-  const TapBurstLayer({super.key, required this.child});
+  const TapBurstLayer({super.key, required this.child, this.style});
   final Widget child;
+
+  /// Equipped tap effect; the arena's own when null.
+  final TapStyle? style;
 
   static const life = Duration(milliseconds: 620);
 
@@ -185,7 +188,7 @@ class _TapBurstLayerState extends State<TapBurstLayer> with SingleTickerProvider
       behavior: HitTestBehavior.translucent,
       onPointerDown: _down,
       child: CustomPaint(
-        foregroundPainter: _BurstPainter(_clock, _bursts, () => _now, t.decor.tapStyle, t.colors),
+        foregroundPainter: _BurstPainter(_clock, _bursts, () => _now, widget.style ?? t.decor.tapStyle, t.colors),
         child: widget.child,
       ),
     );

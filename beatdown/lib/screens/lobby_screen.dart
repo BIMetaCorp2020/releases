@@ -12,6 +12,7 @@ import '../widgets/arena_widgets.dart';
 import '../widgets/genre_switcher.dart';
 import '../widgets/genre_widgets.dart';
 import 'battle_launcher.dart';
+import 'lobby_extras.dart';
 
 class LobbyScreen extends ConsumerWidget {
   const LobbyScreen({super.key});
@@ -21,8 +22,8 @@ class LobbyScreen extends ConsumerWidget {
     final t = context.gt;
     final data = ref.watch(genreDataProvider);
     final game = ref.watch(gameProvider);
-    // A different featured track each day of the week.
-    final track = data.tracks[DateTime.now().weekday % data.tracks.length];
+    // The featured track changes daily and doubles as the daily challenge.
+    final track = dailyTrack(ref);
     final cup = data.featuredTournament;
     final joined = game.joined.contains(cup.id);
 
@@ -64,6 +65,7 @@ class LobbyScreen extends ConsumerWidget {
                         expand: true,
                         onPressed: () => showCallOutSheet(context, ref),
                       ),
+                      const LobbyExtras(),
                       SectionHeader('Featured cup'),
                       GenrePanel(
                         seed: 5,

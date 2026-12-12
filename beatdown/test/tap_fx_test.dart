@@ -5,6 +5,7 @@ import 'package:beatdown/widgets/tap_fx.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('every genre has its own tap burst and it paints across its whole life', () {
     final styles = {for (final g in Genre.values) themeFor(g).decor.tapStyle};
     expect(styles, hasLength(Genre.values.length));
