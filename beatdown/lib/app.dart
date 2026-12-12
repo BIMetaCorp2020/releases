@@ -9,6 +9,7 @@ import 'theme/themes.dart';
 import 'widgets/beat_clock.dart';
 import 'widgets/fx.dart';
 import 'widgets/genre_switcher.dart';
+import 'widgets/intro_splash.dart';
 
 class BeatdownApp extends ConsumerStatefulWidget {
   const BeatdownApp({super.key});
@@ -63,8 +64,11 @@ class _BeatdownAppState extends ConsumerState<BeatdownApp> {
         child: MediaQuery.withClampedTextScaling(
           // Dynamic Type is honoured up to the "large" accessibility range.
           maxScaleFactor: 1.35,
-          child: BeatClock(
-            child: GenreSwapFlash(child: ImpactShake(child: child!)),
+          child: IntroSplash(
+            enabled: ref.read(introEnabledProvider),
+            child: BeatClock(
+              child: GenreSwapFlash(child: ImpactShake(child: child!)),
+            ),
           ),
         ),
       ),

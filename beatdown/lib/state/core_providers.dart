@@ -13,6 +13,9 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 );
 
 /// Source of randomness for votes, judges and simulated matches.
+/// Whether the launch intro plays. Tests switch it off.
+final introEnabledProvider = Provider<bool>((ref) => true);
+
 final rngProvider = Provider<math.Random>((ref) => math.Random());
 
 final audioEngineProvider = Provider<AudioEngine>((ref) {

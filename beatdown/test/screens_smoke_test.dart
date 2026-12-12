@@ -18,6 +18,7 @@ Future<void> pumpApp(
   Genre? genre,
   Size size = const Size(390, 844),
   double textScale = 1,
+  bool intro = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -33,6 +34,7 @@ Future<void> pumpApp(
         sharedPreferencesProvider.overrideWithValue(prefs),
         audioEngineProvider.overrideWithValue(_audio),
         rngProvider.overrideWithValue(Random(4)),
+        introEnabledProvider.overrideWithValue(intro),
       ],
       child: const BeatdownApp(),
     ),
@@ -84,6 +86,20 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(BeatdownApp)));
     expect(container.read(sharedPreferencesProvider).getString('beatdown.genre'), 'rock');
     await settle(tester, 1500);
+  });
+
+  // pumpApp has already advanced 600 ms when it returns.
+  testWidgets('launch intro shows for three seconds, then reveals the app', (tester) async {
+    await pumpApp(tester, genre: Genre.edm, intro: true, size: const Size(375, 667), textScale: 2);
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(find.bySemanticsLabel('Beatdown is loading'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(find.bySemanticsLabel('Beatdown is loading'), findsOneWidget, reason: 'still up just before 3 s');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.bySemanticsLabel('Beatdown is loading'), findsNothing);
+    expect(find.bySemanticsLabel('Lobby tab'), findsOneWidget);
+    await settle(tester);
   });
 
   for (final genre in Genre.values) {
