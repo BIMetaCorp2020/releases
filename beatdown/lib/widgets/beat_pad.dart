@@ -116,7 +116,8 @@ class _BeatPadState extends State<BeatPad> with SingleTickerProviderStateMixin {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(label, maxLines: 1, style: t.label(20, color: gradeColor)),
+                          // Always the panel's own text colour: grade colours are for the target.
+                          child: Text(label, maxLines: 1, style: t.label(20, color: c.onFeature)),
                         ),
                       ),
                       const SizedBox(height: 2),

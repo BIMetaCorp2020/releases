@@ -6,7 +6,13 @@ import 'genre_widgets.dart';
 
 /// First-run walkthrough: four cards, in the arena's own words.
 Future<void> showTutorial(BuildContext context, WidgetRef ref) async {
-  await showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const _TutorialDialog());
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    // Nearly opaque so the lobby does not read through the card.
+    barrierColor: GenreTheme.of(context).colors.bg.withValues(alpha: 0.94),
+    builder: (_) => const _TutorialDialog(),
+  );
   ref.read(extrasProvider.notifier).update((e) => e.copyWith(tutorialSeen: true));
 }
 

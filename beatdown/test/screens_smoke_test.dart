@@ -7,6 +7,8 @@ import 'package:beatdown/data/extras_data.dart';
 import 'package:beatdown/data/genre_data.dart';
 import 'package:beatdown/state/extras.dart';
 import 'package:beatdown/widgets/share_card.dart';
+import 'package:beatdown/router.dart';
+import 'package:beatdown/state/battle_controller.dart';
 import 'package:beatdown/state/core_providers.dart';
 import 'package:beatdown/state/game_state.dart';
 import 'package:beatdown/theme/themes.dart';
@@ -71,6 +73,14 @@ Future<void> tapLabel(WidgetTester tester, Pattern label) async {
 Future<void> leaveArena(WidgetTester tester) async {
   await tapLabel(tester, 'Leave');
   await tester.tap(find.widgetWithText(TextButton, 'Leave'));
+  await settle(tester);
+}
+
+/// Ends the battle from the results screen without finishing the match.
+Future<void> leaveArenaFromResults(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(tester.element(find.byType(BeatdownApp)));
+  container.read(routerProvider).go('/lobby');
+  container.read(battleProvider.notifier).end();
   await settle(tester);
 }
 
@@ -350,6 +360,47 @@ void main() {
       await settle(tester, 1500);
     });
   }
+
+  testWidgets('new screens fit a small phone at the largest supported text size', (tester) async {
+    for (final genre in Genre.values) {
+      await pumpApp(tester, genre: genre, size: const Size(375, 667), textScale: 2.0, tutorial: true);
+      final t = themeFor(genre);
+      await settle(tester);
+      for (var i = 0; i < 3; i++) {
+        await tapLabel(tester, 'Next');
+      }
+      await tapLabel(tester, "Let's go");
+      await tapLabel(tester, 'Find Online');
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+      await tapLabel(tester, 'Search again');
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+      await tapLabel(tester, 'Accept match');
+      await tapLabel(tester, RegExp('^Beat pad'));
+      await tapLabel(tester, t.vocab('pass'));
+      await tapLabel(tester, 'Finish round');
+      await tapLabel(tester, 'Skip the vote');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -2000));
+      await settle(tester);
+      await leaveArenaFromResults(tester);
+      await tapLabel(tester, RegExp('^Inbox'));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -2000));
+      await settle(tester);
+      await tapLabel(tester, 'Back');
+      await tapLabel(tester, 'Cups tab');
+      await tapLabel(tester, 'Me tab');
+      await tapLabel(tester, 'Locker');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -2000));
+      await settle(tester);
+      await tapLabel(tester, 'Back');
+      await tapLabel(tester, 'Settings');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -2000));
+      await settle(tester, 1500);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    }
+  });
 
   testWidgets('first-launch picker fits a small phone at large text', (tester) async {
     await pumpApp(tester, size: const Size(375, 667), textScale: 2.0);

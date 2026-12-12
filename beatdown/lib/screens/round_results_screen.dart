@@ -123,7 +123,7 @@ class RoundResultsScreen extends ConsumerWidget {
                         curve: t.motion.emphasis,
                       )
                       .fadeIn(duration: t.motion.fast),
-                  if (battle.calledIt) ...[
+                  if (battle.calledIt && !battle.setup.local) ...[
                     const SizedBox(height: 26),
                     Center(
                       child: Container(
@@ -268,7 +268,11 @@ class _JudgesCard extends StatelessWidget {
         children: [
           SizedBox(
             width: 52,
-            child: Text(va, style: strong ? t.number(20, color: c.accentText) : t.number(14)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(va, maxLines: 1, style: strong ? t.number(20, color: c.accentText) : t.number(14)),
+            ),
           ),
           Expanded(
             child: Text(
@@ -279,7 +283,11 @@ class _JudgesCard extends StatelessWidget {
           ),
           SizedBox(
             width: 52,
-            child: Text(vb, textAlign: TextAlign.end, style: strong ? t.number(20) : t.number(14)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(vb, maxLines: 1, style: strong ? t.number(20) : t.number(14)),
+            ),
           ),
         ],
       ),

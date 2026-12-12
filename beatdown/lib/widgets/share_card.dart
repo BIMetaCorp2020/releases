@@ -48,6 +48,7 @@ Future<void> showShareCard(BuildContext context, ShareCardData data) {
   final boundary = GlobalKey();
   return showDialog<void>(
     context: context,
+    barrierColor: GenreTheme.of(context).colors.bg.withValues(alpha: 0.94),
     builder: (dialogContext) => Consumer(
       builder: (dialogContext, ref, _) {
         final t = dialogContext.gt;
