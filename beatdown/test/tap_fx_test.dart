@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:beatdown/theme/genre.dart';
 import 'package:beatdown/theme/themes.dart';
 import 'package:beatdown/widgets/tap_fx.dart';
 import 'package:flutter_test/flutter_test.dart';
