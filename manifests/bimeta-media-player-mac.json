@@ -1,0 +1,9 @@
+{
+  "product_id": "bimeta-media-player-mac",
+  "channel": "stable",
+  "latest_version": "0.26.0",
+  "download_url": "https://github.com/BIMetaCorp2020/releases/releases/download/media-player-mac-v0.26.0/BIMeta-MediaPlayer-0.26.0-apple-silicon.dmg",
+  "download_url_intel": "https://github.com/BIMetaCorp2020/releases/releases/download/media-player-mac-v0.26.0/BIMeta-MediaPlayer-0.26.0-intel.dmg",
+  "release_notes": "First Mac release of BIMeta Media Player: local library, playback, podcasts and radio, casting, and the Online tab, which signs you in to BIMeta Music with your BIMeta account.",
+  "published_at": "2026-12-17T17:19:45+00:00"
+}
